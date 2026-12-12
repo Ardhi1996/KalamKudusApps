@@ -1,0 +1,43 @@
+import { sql } from "drizzle-orm";
+import { drizzle, type MySql2Database } from "drizzle-orm/mysql2";
+import mysql from "mysql2/promise";
+import { env } from "../config/env";
+import * as schema from "./schema";
+
+export type Database = MySql2Database<typeof schema>;
+
+let poolInstance: mysql.Pool | null = null;
+let dbInstance: Database | null = null;
+
+function getPool(): mysql.Pool {
+  if (!env.databaseUrl) {
+    throw new Error("DATABASE_URL environment variable is not set");
+  }
+
+  if (!poolInstance) {
+    poolInstance = mysql.createPool({
+      uri: env.databaseUrl,
+      waitForConnections: true,
+      connectionLimit: 10,
+    });
+  }
+
+  return poolInstance;
+}
+
+/**
+ * Returns the shared Drizzle ORM instance backed by a MySQL connection pool.
+ */
+export function getDb(): Database {
+  if (!dbInstance) {
+    dbInstance = drizzle(getPool(), { schema, mode: "default" });
+  }
+  return dbInstance;
+}
+
+/**
+ * Verifies MySQL connectivity by executing a lightweight SELECT 1 query via Drizzle.
+ */
+export async function checkDatabaseConnection(): Promise<void> {
+  await getDb().execute(sql`SELECT 1`);
+}

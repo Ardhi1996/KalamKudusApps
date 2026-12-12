@@ -1,0 +1,71 @@
+# KalamKudusApps Backend
+
+Fondasi backend API menggunakan **Bun**, **ElysiaJS**, **Drizzle ORM**, dan **MySQL**.
+
+## Tech Stack
+- **Runtime & Package Manager:** Bun
+- **Web Framework:** ElysiaJS
+- **ORM & Migration:** Drizzle ORM + Drizzle Kit
+- **Database:** MySQL (`mysql2`)
+- **Language:** TypeScript
+
+## Struktur Folder
+
+```text
+.
+├── drizzle/                 # File migrasi SQL hasil generate Drizzle Kit
+├── src/
+│   ├── config/
+│   │   └── env.ts           # Konfigurasi environment variables
+│   ├── db/
+│   │   ├── schema/          # Definisi schema tabel Drizzle (MySQL)
+│   │   └── index.ts         # Connection pool mysql2, instance Drizzle & health check
+│   ├── routes/
+│   │   └── health.ts        # Endpoint GET /health
+│   ├── app.ts               # Konfigurasi aplikasi ElysiaJS & error handling
+│   └── index.ts             # Entry point server
+├── .env.example             # Template environment variables
+├── drizzle.config.ts        # Konfigurasi Drizzle Kit
+└── package.json
+```
+
+## Setup Lokal
+
+1. **Install dependencies**
+   ```bash
+   bun install
+   ```
+
+2. **Konfigurasi environment**
+   Salin `.env.example` menjadi `.env`, lalu sesuaikan nilai `PORT` dan `DATABASE_URL`:
+   ```bash
+   cp .env.example .env
+   ```
+
+3. **Sinkronisasi / Migrasi Database**
+   - Generate file migrasi dari schema:
+     ```bash
+     bun run db:generate
+     ```
+   - Terapkan migrasi ke database MySQL:
+     ```bash
+     bun run db:migrate
+     ```
+   - Atau push schema langsung saat development:
+     ```bash
+     bun run db:push
+     ```
+
+4. **Jalankan Server**
+   - Mode development (watch):
+     ```bash
+     bun run dev
+     ```
+   - Mode production:
+     ```bash
+     bun run start
+     ```
+
+## Endpoint Dasar
+- `GET /` — Informasi dasar status server
+- `GET /health` — Verifikasi status server dan koneksi database MySQL via Drizzle
