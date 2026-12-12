@@ -1,5 +1,6 @@
 import { Elysia } from "elysia";
 import { healthRoutes } from "./routes/health";
+import { refUserRoutes } from "./routes/ref-user-route";
 
 /**
  * Creates and configures the ElysiaJS application instance.
@@ -27,5 +28,6 @@ export function createApp() {
       name: "KalamKudusApps API",
       status: "running",
     }))
-    .use(healthRoutes);
+    .use(healthRoutes)
+    .use(refUserRoutes);
 }
