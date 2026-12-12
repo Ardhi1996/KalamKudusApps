@@ -23,6 +23,8 @@ function getPool(): mysql.Pool {
       database: env.db.database,
       waitForConnections: true,
       connectionLimit: 10,
+      // Allow RSA public key retrieval for local MySQL caching_sha2_password without TLS
+      allowPublicKeyRetrieval: true,
     });
   }
 
