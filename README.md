@@ -37,7 +37,7 @@ Fondasi backend API menggunakan **Bun**, **ElysiaJS**, **Drizzle ORM**, dan **My
    ```
 
 2. **Konfigurasi environment**
-   Salin `.env.example` menjadi `.env`, lalu sesuaikan nilai `PORT` dan `DATABASE_URL`:
+   Salin `.env.example` menjadi `.env`, lalu sesuaikan nilai `PORT` dan kredensial MySQL (`DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME`):
    ```bash
    cp .env.example .env
    ```

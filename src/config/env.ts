@@ -1,10 +1,11 @@
 const DEFAULT_PORT = 3000;
+const DEFAULT_DB_PORT = 3306;
 
-function parsePort(value: string | undefined): number {
-  if (!value) return DEFAULT_PORT;
+function parsePort(value: string | undefined, fallback: number, name: string): number {
+  if (!value) return fallback;
   const parsed = Number.parseInt(value, 10);
   if (Number.isNaN(parsed) || parsed <= 0 || parsed > 65535) {
-    throw new Error(`Invalid PORT value: "${value}"`);
+    throw new Error(`Invalid ${name} value: "${value}"`);
   }
   return parsed;
 }
@@ -14,6 +15,12 @@ function parsePort(value: string | undefined): number {
  */
 export const env = {
   nodeEnv: Bun.env.NODE_ENV ?? "development",
-  port: parsePort(Bun.env.PORT),
-  databaseUrl: Bun.env.DATABASE_URL ?? "",
+  port: parsePort(Bun.env.PORT, DEFAULT_PORT, "3306"),
+  db: {
+    host: Bun.env.DB_HOST ?? "localhost",
+    port: parsePort(Bun.env.DB_PORT, DEFAULT_DB_PORT, "3306"),
+    user: Bun.env.DB_USER ?? "ardhi",
+    password: Bun.env.DB_PASSWORD ?? "Ujmnjnnio319686174",
+    database: Bun.env.DB_NAME ?? "kalam_kudus_apps",
+  },
 } as const;

@@ -10,15 +10,21 @@ let poolInstance: mysql.Pool | null = null;
 let dbInstance: Database | null = null;
 
 function getPool(): mysql.Pool {
-  if (!env.databaseUrl) {
-    throw new Error("DATABASE_URL environment variable is not set");
+  if (!env.db.host || !env.db.user || !env.db.database) {
+    throw new Error("Database environment variables (DB_HOST, DB_USER, DB_NAME) are not set");
   }
 
   if (!poolInstance) {
     poolInstance = mysql.createPool({
-      uri: env.databaseUrl,
+      host: env.db.host,
+      port: env.db.port,
+      user: env.db.user,
+      password: env.db.password,
+      database: env.db.database,
       waitForConnections: true,
       connectionLimit: 10,
+      // Allow RSA public key retrieval for local MySQL caching_sha2_password without TLS
+      allowPublicKeyRetrieval: true,
     });
   }
 
