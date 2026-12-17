@@ -66,6 +66,26 @@ Fondasi backend API menggunakan **Bun**, **ElysiaJS**, **Drizzle ORM**, dan **My
      bun run start
      ```
 
+## AI Coding Conventions
+
+Rules dan konvensi project disimpan di dua tempat tergantung IDE yang digunakan:
+
+- **Kiro IDE** — rules dibaca otomatis dari `.kiro/steering/`
+- **IDE lain** (Cursor, Windsurf, dll) — muat manual folder `conventions/` di awal sesi
+
+Kedua folder berisi file yang identik:
+
+| File | Isi |
+|---|---|
+| `01-project-structure.md` | Stack dan struktur folder |
+| `02-naming-conventions.md` | Penamaan schema, route, service |
+| `03-patterns.md` | Pattern fitur baru & error handling |
+| `04-checklist.md` | Checklist sebelum commit fitur baru |
+
+Kalau menambah rules baru, tambahkan file baru di **kedua** folder sekaligus.
+
+---
+
 ## Endpoint Dasar
 - `GET /` — Informasi dasar status server
 - `GET /health` — Verifikasi status server dan koneksi database MySQL via Drizzle
