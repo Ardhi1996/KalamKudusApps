@@ -1,6 +1,6 @@
 import { eq } from "drizzle-orm";
 import { getDb } from "../db";
-import { refUser } from "../db/schema";
+import { refUser, userSessionLog } from "../db/schema";
 
 const BCRYPT_COST = 10;
 const MYSQL_DUP_ENTRY_ERRNO = 1062;
@@ -86,4 +86,88 @@ export async function registerUser(
   }
 
   return { success: true };
+}
+
+// ---------------------------------------------------------------------------
+// Login
+// ---------------------------------------------------------------------------
+
+const INVALID_CREDENTIALS_MESSAGE = "Email/Username atau password salah";
+
+export interface UserLoginInput {
+  username?: string;
+  email?: string;
+  password: string;
+}
+
+export type UserLoginErrorCode = "VALIDATION_ERROR" | "INVALID_CREDENTIALS";
+
+export type UserLoginResult =
+  | { success: true; token: string }
+  | { success: false; code: UserLoginErrorCode; errorMsg: string };
+
+/**
+ * Authenticates a user by username or email, verifies the password,
+ * and stores a new UUID session token in USER_SESSION_LOG.
+ *
+ * Error messages for "user not found" and "wrong password" are intentionally
+ * identical to prevent user enumeration attacks.
+ */
+export async function loginUser(input: UserLoginInput): Promise<UserLoginResult> {
+  const username = input.username?.trim() ?? "";
+  const email = input.email?.trim().toLowerCase() ?? "";
+
+  const hasUsername = username.length > 0;
+  const hasEmail = email.length > 0;
+
+  if (hasUsername && hasEmail) {
+    return {
+      success: false,
+      code: "VALIDATION_ERROR",
+      errorMsg: "Hanya salah satu yang boleh diisi: username atau email",
+    };
+  }
+
+  if (!hasUsername && !hasEmail) {
+    return {
+      success: false,
+      code: "VALIDATION_ERROR",
+      errorMsg: "Username atau email wajib diisi",
+    };
+  }
+
+  if (!input.password) {
+    return { success: false, code: "VALIDATION_ERROR", errorMsg: "Password wajib diisi" };
+  }
+
+  const db = getDb();
+
+  const rows = await db
+    .select({
+      refUserId: refUser.refUserId,
+      password: refUser.password,
+    })
+    .from(refUser)
+    .where(hasUsername ? eq(refUser.username, username) : eq(refUser.email, email))
+    .limit(1);
+
+  const [user] = rows;
+  if (!user) {
+    return { success: false, code: "INVALID_CREDENTIALS", errorMsg: INVALID_CREDENTIALS_MESSAGE };
+  }
+
+  const isPasswordValid = await Bun.password.verify(input.password, user.password);
+
+  if (!isPasswordValid) {
+    return { success: false, code: "INVALID_CREDENTIALS", errorMsg: INVALID_CREDENTIALS_MESSAGE };
+  }
+
+  const token = crypto.randomUUID();
+
+  await db.insert(userSessionLog).values({
+    token,
+    refUserId: user.refUserId,
+  });
+
+  return { success: true, token };
 }

@@ -15,6 +15,13 @@
       "when": 1797103011348,
       "tag": "0001_silky_shen",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "5",
+      "when": 1797466906648,
+      "tag": "0002_famous_ben_parker",
+      "breakpoints": true
     }
   ]
 }
