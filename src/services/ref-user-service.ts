@@ -171,3 +171,46 @@ export async function loginUser(input: UserLoginInput): Promise<UserLoginResult>
 
   return { success: true, token };
 }
+
+// ---------------------------------------------------------------------------
+// Get Current Login
+// ---------------------------------------------------------------------------
+
+export type GetCurrentLoginErrorCode = "UNAUTHORIZED";
+
+export type GetCurrentLoginResult =
+  | { success: true; data: { id: number; username: string; email: string } }
+  | { success: false; code: GetCurrentLoginErrorCode; errorMsg: string };
+
+/**
+ * Looks up the user associated with a session token stored in USER_SESSION_LOG.
+ * Returns the user's public profile (id, username, email) on success.
+ */
+export async function getCurrentLogin(token: string): Promise<GetCurrentLoginResult> {
+  if (!token) {
+    return { success: false, code: "UNAUTHORIZED", errorMsg: "Unauthorized" };
+  }
+
+  const db = getDb();
+
+  const rows = await db
+    .select({
+      refUserId: refUser.refUserId,
+      username: refUser.username,
+      email: refUser.email,
+    })
+    .from(userSessionLog)
+    .innerJoin(refUser, eq(userSessionLog.refUserId, refUser.refUserId))
+    .where(eq(userSessionLog.token, token))
+    .limit(1);
+
+  const [row] = rows;
+  if (!row) {
+    return { success: false, code: "UNAUTHORIZED", errorMsg: "Unauthorized" };
+  }
+
+  return {
+    success: true,
+    data: { id: row.refUserId, username: row.username, email: row.email },
+  };
+}

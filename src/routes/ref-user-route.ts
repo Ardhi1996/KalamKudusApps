@@ -1,5 +1,5 @@
 import { Elysia, t } from "elysia";
-import { loginUser, registerUser } from "../services/ref-user-service";
+import { loginUser, registerUser, getCurrentLogin } from "../services/ref-user-service";
 
 /**
  * Reference user routes for user registration and management.
@@ -46,4 +46,18 @@ export const refUserRoutes = new Elysia({ prefix: "/api/RefUser" })
         password: t.String({ minLength: 1 }),
       }),
     },
-  );
+  )
+  .get("/CurrentLogin", async ({ headers, set }) => {
+    const authHeader = headers["authorization"] ?? "";
+    const token = authHeader.startsWith("Bearer ") ? authHeader.slice(7) : "";
+
+    const result = await getCurrentLogin(token);
+
+    if (!result.success) {
+      set.status = 401;
+      return { error: "Unauthorized" };
+    }
+
+    set.status = 200;
+    return { data: result.data };
+  });
