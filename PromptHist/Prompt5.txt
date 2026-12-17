@@ -1,0 +1,24 @@
+buatkan issue.md yang berisi perencanaan untuk nanti diimplementasikan oleh junior programmer atau ai model yang lebih murah. 
+
+Isi dari planning nya adalah sebagai berikut : 
+
+buatkan API untuk get user yang sedang login saat ini
+
+Endpoint : GET /api/RefUser/CurrentLogin
+
+Headers:
+- Authorization: Bearer <token> (Token adalah token yang ada di table REF_USER)
+
+Response Body (Success):
+{
+	"data" : {
+		"id": 1,
+		"username":"Ardhi",
+		"email":"ardhi.wirawan.admadja@gmail.com"
+	} 
+}
+
+Response Body (Error) : 
+{
+	"error" : "Unauthorized" 
+}
